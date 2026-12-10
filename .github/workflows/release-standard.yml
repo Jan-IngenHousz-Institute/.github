@@ -1,0 +1,37 @@
+name: Release standard
+
+on:
+  workflow_call:
+    inputs:
+      rules-exception:
+        description: Why this repository uses its own release rules. Leave empty to require the standard rules.
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/checkout@v6
+        with:
+          repository: Jan-IngenHousz-Institute/.github
+          ref: main
+          path: .release-standard
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+
+      - name: Check against RELEASES.md
+        env:
+          RELEASE_RULES_EXCEPTION: ${{ inputs.rules-exception }}
+        run: node .release-standard/release-standard/check.mjs .
